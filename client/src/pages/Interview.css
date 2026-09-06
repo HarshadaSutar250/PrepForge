@@ -1,0 +1,132 @@
+.interview-page {
+  padding: 40px;
+  min-height: 100vh;
+  background: #f7f8fc;
+}
+
+.interview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.interview-header h1 {
+  margin: 0;
+  font-size: 32px;
+  color: #171717;
+}
+
+.interview-header p {
+  margin-top: 8px;
+  color: #6b7280;
+}
+
+.question-count {
+  background: #eeeaff;
+  color: #6846e8;
+  padding: 10px 18px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.questions-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.question-card {
+  background: white;
+  border-radius: 16px;
+  padding: 26px;
+  border: 1px solid #e7e7ed;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+}
+
+.question-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.question-number {
+  color: #6846e8;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.difficulty {
+  background: #eefbf3;
+  color: #16834a;
+  padding: 6px 12px;
+  border-radius: 15px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.question-card h2 {
+  font-size: 20px;
+  color: #171717;
+  margin-bottom: 12px;
+}
+
+.question-description {
+  color: #6b7280;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.question-category {
+  display: inline-block;
+  background: #f1f2f8;
+  color: #555b6e;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.answer-button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: #6846e8;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.answer-button:hover {
+  background: #5736d4;
+}
+
+.loading,
+.empty-message,
+.error-message {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.error-message {
+  color: #dc2626;
+}
+
+@media (max-width: 900px) {
+  .questions-container {
+    grid-template-columns: 1fr;
+  }
+
+  .interview-header {
+    align-items: flex-start;
+    gap: 15px;
+    flex-direction: column;
+  }
+}
