@@ -6,6 +6,7 @@ require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const questionRoutes = require("./routes/questionRoutes");
+const mcqRoutes = require("./routes/mcqRoutes");
 
 const app = express();
 
@@ -24,8 +25,11 @@ app.use("/api/auth", authRoutes);
 // Dashboard routes
 app.use("/api/dashboard", dashboardRoutes);
 
-// Questions routes
+// Interview Questions routes
 app.use("/api/questions", questionRoutes);
+
+// MCQ routes
+app.use("/api/mcqs", mcqRoutes);
 
 // Start server
 const PORT = 5000;

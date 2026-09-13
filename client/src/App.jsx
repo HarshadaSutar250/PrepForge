@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Dashboard from "./pages/Dashboard";
 import Interview from "./pages/Interview";
+import MCQ from "./pages/MCQ";
 import "./App.css";
 
 function App() {
@@ -20,6 +21,11 @@ function App() {
   // =========================
 
   if (isLoggedIn) {
+    // MCQ page
+    if (window.location.pathname === "/mcq") {
+      return <MCQ />;
+    }
+
     // Interview page
     if (window.location.pathname === "/interview") {
       return <Interview />;

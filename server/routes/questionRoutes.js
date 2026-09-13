@@ -6,7 +6,9 @@ const authMiddleware = require("../middleware/authMiddleware");
 
 const {
   getAllQuestions,
-  getQuestionById
+  getQuestionById,
+  submitAnswer,
+  getMyAnswer
 } = require("../controllers/questionController");
 
 // Get all questions
@@ -21,6 +23,20 @@ router.get(
   "/:id",
   authMiddleware,
   getQuestionById
+);
+
+// Get my previous answer for a question
+router.get(
+  "/:questionId/answer",
+  authMiddleware,
+  getMyAnswer
+);
+
+// Submit an answer
+router.post(
+  "/answer",
+  authMiddleware,
+  submitAnswer
 );
 
 module.exports = router;

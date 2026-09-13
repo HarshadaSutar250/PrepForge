@@ -31,7 +31,8 @@ function Dashboard() {
             SQL Practice
           </a>
 
-          <a href="#" className="nav-item">
+          {/* MCQs */}
+          <a href="/mcq" className="nav-item">
             <span>?</span>
             MCQs
           </a>
@@ -323,7 +324,11 @@ function Dashboard() {
                 multiple-choice questions.
               </p>
 
-              <button>
+              <button
+                onClick={() => {
+                  window.location.href = "/mcq";
+                }}
+              >
                 Start MCQs →
               </button>
 
