@@ -4,62 +4,34 @@ const getDashboardStats = async (req, res) => {
   try {
     const userId = req.user.id;
 
-    // 1. Total questions
-    const totalQuestionsResult = await pool.query(
-      `SELECT COUNT(*) AS count
-       FROM questions`
-    );
-
-    // 2. Questions attempted by this user
-    const attemptedResult = await pool.query(
-      `SELECT COUNT(DISTINCT question_id) AS count
-       FROM interviews
-       WHERE user_id = $1`,
+    const result = await pool.query(
+      `SELECT
+         (SELECT COUNT(*) FROM questions) AS total_questions,
+         (SELECT COUNT(DISTINCT question_id)
+          FROM attempts
+          WHERE user_id = $1) AS questions_attempted,
+         (SELECT COALESCE(AVG(score), 0)
+          FROM attempts
+          WHERE user_id = $1) AS average_score,
+         (SELECT COUNT(*)
+          FROM attempts
+          WHERE user_id = $1) AS total_attempts`,
       [userId]
     );
-
-    // 3. Average score
-    const averageScoreResult = await pool.query(
-      `SELECT COALESCE(AVG(score), 0) AS average
-       FROM interviews
-       WHERE user_id = $1`,
-      [userId]
-    );
-
-    // 4. Total attempts
-    const totalAttemptsResult = await pool.query(
-      `SELECT COUNT(*) AS count
-       FROM interviews
-       WHERE user_id = $1`,
-      [userId]
-    );
+    const stats = result.rows[0];
 
     res.status(200).json({
-      totalQuestions: Number(
-        totalQuestionsResult.rows[0].count
-      ),
-
-      questionsAttempted: Number(
-        attemptedResult.rows[0].count
-      ),
-
-      averageScore: Number(
-        Number(
-          averageScoreResult.rows[0].average
-        ).toFixed(2)
-      ),
-
-      totalAttempts: Number(
-        totalAttemptsResult.rows[0].count
-      )
+      totalQuestions: Number(stats.total_questions),
+      questionsAttempted: Number(stats.questions_attempted),
+      averageScore: Number(Number(stats.average_score).toFixed(2)),
+      totalAttempts: Number(stats.total_attempts),
     });
-
   } catch (error) {
     console.error("Dashboard stats error:", error);
 
     res.status(500).json({
       message: "Failed to fetch dashboard statistics",
-      error: error.message
+      error: error.message,
     });
   }
 };

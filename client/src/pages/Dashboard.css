@@ -482,6 +482,34 @@
   font-size: 21px;
 }
 
+.dashboard-stats-state,
+.dashboard-empty-state {
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: white;
+  color: #6b7280;
+}
+
+.dashboard-stats-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.dashboard-stats-error button {
+  padding: 8px 12px;
+  border: 1px solid #b91c1c;
+  border-radius: 8px;
+  background: white;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
 
 /* =========================
    SECTION

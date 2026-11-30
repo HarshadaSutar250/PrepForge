@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { apiFetch } from "../api";
 import "./MCQ.css";
 
 function MCQ() {
@@ -8,11 +9,70 @@ function MCQ() {
   const [result, setResult] = useState(null);
   const [answeredQuestions, setAnsweredQuestions] = useState({});
   const [score, setScore] = useState(0);
+  const [attempts, setAttempts] = useState([]);
+  const [historyError, setHistoryError] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const token = localStorage.getItem("token");
+
+  const fetchAttempts = useCallback(async (questionList) => {
+    setHistoryError("");
+
+    try {
+      const response = await apiFetch(
+        "http://localhost:5000/api/mcqs/attempts",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch MCQ history");
+      }
+
+      const loadedAttempts = data.attempts || [];
+      const latestByQuestion = {};
+
+      for (const attempt of loadedAttempts) {
+        if (!latestByQuestion[attempt.question_id]) {
+          latestByQuestion[attempt.question_id] = {
+            selectedOption: attempt.selected_option,
+            isCorrect: attempt.is_correct,
+            correctOption: attempt.correct_option,
+          };
+        }
+      }
+
+      setAttempts(loadedAttempts);
+      setAnsweredQuestions(latestByQuestion);
+      setScore(
+        Object.values(latestByQuestion).filter((attempt) => attempt.isCorrect)
+          .length
+      );
+
+      const firstAnswer = questionList[0]
+        ? latestByQuestion[questionList[0].id]
+        : null;
+      if (firstAnswer) {
+        setSelectedOption(firstAnswer.selectedOption);
+        setResult({
+          type: firstAnswer.isCorrect ? "correct" : "incorrect",
+          message: firstAnswer.isCorrect
+            ? "Correct answer! 🎉"
+            : "Incorrect answer ❌",
+          correctOption: firstAnswer.correctOption,
+        });
+      }
+    } catch (requestError) {
+      console.error("MCQ history fetch error:", requestError);
+      setHistoryError(requestError.message || "Unable to load MCQ history.");
+    }
+  }, [token]);
 
   // =========================
   // FETCH MCQs
@@ -21,7 +81,7 @@ function MCQ() {
   useEffect(() => {
     const fetchMCQs = async () => {
       try {
-        const response = await fetch(
+        const response = await apiFetch(
           "http://localhost:5000/api/mcqs",
           {
             headers: {
@@ -38,7 +98,9 @@ function MCQ() {
           );
         }
 
-        setMcqs(data.mcqs || []);
+        const loadedQuestions = data.mcqs || [];
+        setMcqs(loadedQuestions);
+        await fetchAttempts(loadedQuestions);
       } catch (error) {
         console.error("MCQ fetch error:", error);
         setError(error.message);
@@ -48,7 +110,7 @@ function MCQ() {
     };
 
     fetchMCQs();
-  }, [token]);
+  }, [fetchAttempts, token]);
 
   // =========================
   // SUBMIT ANSWER
@@ -70,7 +132,7 @@ function MCQ() {
     }
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         "http://localhost:5000/api/mcqs/answer",
         {
           method: "POST",
@@ -104,6 +166,14 @@ function MCQ() {
           correctOption: data.correctOption,
         },
       }));
+      setAttempts((previousAttempts) => [
+        {
+          ...data.attempt,
+          question: currentQuestion.question,
+          correct_option: data.correctOption,
+        },
+        ...previousAttempts,
+      ]);
 
       // Update score
       if (data.isCorrect) {
@@ -269,6 +339,8 @@ function MCQ() {
 
   const isFirstQuestion =
     currentIndex === 0;
+  const allQuestionsAnswered =
+    Object.keys(answeredQuestions).length >= mcqs.length;
 
   // =========================
   // MCQ PAGE
@@ -301,6 +373,9 @@ function MCQ() {
 
         </div>
 
+        <p className="mcq-dashboard-link">
+          <a href="/">← Dashboard</a>
+        </p>
 
         {/* PROGRESS */}
 
@@ -593,10 +668,7 @@ function MCQ() {
 
           {/* COMPLETION MESSAGE */}
 
-          {isLastQuestion &&
-            answeredQuestions[
-              currentQuestion.id
-            ] && (
+          {allQuestionsAnswered && (
 
               <div className="completion-box">
 
@@ -618,9 +690,57 @@ function MCQ() {
 
               </div>
 
-            )}
+          )}
 
         </div>
+
+        <section className="mcq-history" aria-labelledby="mcq-history-heading">
+          <div className="mcq-history-heading">
+            <h2 id="mcq-history-heading">Previous Attempts</h2>
+            <span>{attempts.length} saved</span>
+          </div>
+
+          {historyError && (
+            <div className="mcq-history-error" role="alert">
+              <span>{historyError}</span>
+              <button type="button" onClick={() => fetchAttempts(mcqs)}>
+                Retry
+              </button>
+            </div>
+          )}
+
+          {!historyError && attempts.length === 0 && (
+            <p className="mcq-history-empty">No MCQ attempts yet.</p>
+          )}
+
+          {attempts.length > 0 && (
+            <>
+              <p className="mcq-history-score">
+                Latest score: {score} / {mcqs.length} questions correct
+              </p>
+              <div className="mcq-history-list">
+                {attempts.map((attempt) => (
+                  <article className="mcq-history-item" key={attempt.id}>
+                    <h3>{attempt.question}</h3>
+                    <p>
+                      Your answer: Option {attempt.selected_option}
+                    </p>
+                    <p>
+                      Score: {attempt.is_correct ? "1 / 1" : "0 / 1"} —{" "}
+                      {attempt.is_correct ? "Correct" : "Incorrect"}
+                    </p>
+                    {!attempt.is_correct && (
+                      <p>Correct answer: Option {attempt.correct_option}</p>
+                    )}
+                    <time dateTime={attempt.created_at}>
+                      {new Date(attempt.created_at).toLocaleString()}
+                    </time>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
 
       </div>
 

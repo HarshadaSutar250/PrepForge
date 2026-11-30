@@ -7,6 +7,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 const {
   getAllQuestions,
   getQuestionById,
+  getMyAttempts,
   submitAnswer,
   getMyAnswer
 } = require("../controllers/questionController");
@@ -16,6 +17,12 @@ router.get(
   "/",
   authMiddleware,
   getAllQuestions
+);
+
+router.get(
+  "/attempts",
+  authMiddleware,
+  getMyAttempts
 );
 
 // Get one question

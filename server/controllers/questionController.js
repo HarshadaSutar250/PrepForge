@@ -62,6 +62,36 @@ const getQuestionById = async (req, res) => {
   }
 };
 
+const getMyAttempts = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+         a.id,
+         a.question_id,
+         q.title AS question_title,
+         a.answer,
+         a.score,
+         a.feedback,
+         a.created_at
+       FROM attempts a
+       JOIN questions q ON q.id = a.question_id
+       WHERE a.user_id = $1
+       ORDER BY a.created_at DESC, a.id DESC`,
+      [req.user.id]
+    );
+
+    res.status(200).json({
+      attempts: result.rows,
+    });
+  } catch (error) {
+    console.error("Get interview attempts error:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch interview attempt history",
+    });
+  }
+};
+
 
 // =====================================================
 // SUBMIT ANSWER
@@ -185,6 +215,7 @@ const getMyAnswer = async (req, res) => {
 module.exports = {
   getAllQuestions,
   getQuestionById,
+  getMyAttempts,
   submitAnswer,
   getMyAnswer
 };

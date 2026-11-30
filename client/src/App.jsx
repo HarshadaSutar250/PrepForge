@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Dashboard from "./pages/Dashboard";
 import Interview from "./pages/Interview";
 import MCQ from "./pages/MCQ";
+import Profile from "./pages/Profile";
+import Register from "./pages/Register";
+import { apiFetch } from "./api";
 import "./App.css";
 
 function App() {
@@ -10,17 +13,82 @@ function App() {
 
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // Check if user is already logged in
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    !!localStorage.getItem("token")
+  const [checkingAuth, setCheckingAuth] = useState(
+    () => !!localStorage.getItem("token")
   );
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setIsLoggedIn(false);
+      setMessage("Your session has expired. Please sign in again.");
+    };
+
+    window.addEventListener("prepforge:unauthorized", handleUnauthorized);
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setCheckingAuth(false);
+      return () => {
+        window.removeEventListener(
+          "prepforge:unauthorized",
+          handleUnauthorized
+        );
+      };
+    }
+
+    const verifySession = async () => {
+      try {
+        const response = await apiFetch(
+          "http://localhost:5000/api/auth/profile",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (response.status === 401) {
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Unable to verify the current session");
+        }
+
+        setIsLoggedIn(true);
+      } catch (error) {
+        console.error("Session verification error:", error);
+        setMessage("Unable to verify your session. Please sign in again.");
+      } finally {
+        setCheckingAuth(false);
+      }
+    };
+
+    verifySession();
+
+    return () => {
+      window.removeEventListener(
+        "prepforge:unauthorized",
+        handleUnauthorized
+      );
+    };
+  }, []);
+
+  if (checkingAuth) {
+    return <div className="app">Checking your session...</div>;
+  }
 
   // =========================
   // LOGGED-IN PAGES
   // =========================
 
   if (isLoggedIn) {
+    if (window.location.pathname === "/profile") {
+      return <Profile />;
+    }
+
     // MCQ page
     if (window.location.pathname === "/mcq") {
       return <MCQ />;
@@ -72,7 +140,6 @@ function App() {
 
       if (!response.ok) {
         setMessage(data.message || "Login failed");
-        setLoading(false);
         return;
       }
 
@@ -110,6 +177,18 @@ function App() {
       setLoading(false);
     }
   };
+
+  if (window.location.pathname === "/register") {
+    return (
+      <Register
+        onRegistered={(registeredEmail) => {
+          setEmail(registeredEmail);
+          setMessage("Registration successful. You can now sign in.");
+          window.history.replaceState({}, "", "/");
+        }}
+      />
+    );
+  }
 
   // =========================
   // LOGIN PAGE
@@ -368,6 +447,9 @@ function App() {
             <button
               type="button"
               className="register-button"
+              onClick={() => {
+                window.location.href = "/register";
+              }}
             >
               Create an account
             </button>

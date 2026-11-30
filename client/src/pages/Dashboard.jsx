@@ -1,7 +1,83 @@
+import { useEffect, useState } from "react";
+import { apiFetch } from "../api";
 import "./Dashboard.css";
 
 function Dashboard() {
   const user = JSON.parse(localStorage.getItem("user"));
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadStats = async (showLoading = true) => {
+    if (showLoading) {
+      setLoading(true);
+    }
+    setError("");
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setError("Your session is missing. Please sign in again.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await apiFetch(
+        "http://localhost:5000/api/dashboard/stats",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to load dashboard statistics.");
+      }
+
+      const nextStats = {
+        totalQuestions: Number(data.totalQuestions),
+        questionsAttempted: Number(data.questionsAttempted),
+        averageScore: Number(data.averageScore),
+        totalAttempts: Number(data.totalAttempts),
+      };
+
+      if (Object.values(nextStats).some((value) => !Number.isFinite(value))) {
+        throw new Error("The dashboard returned invalid statistics.");
+      }
+
+      setStats(nextStats);
+    } catch (requestError) {
+      console.error("Dashboard stats error:", requestError);
+      setError(requestError.message || "Unable to load dashboard statistics.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const refreshStats = (event) => {
+      if (event.persisted) {
+        loadStats(false);
+      }
+    };
+    loadStats();
+    window.addEventListener("pageshow", refreshStats);
+
+    return () => {
+      window.removeEventListener("pageshow", refreshStats);
+    };
+  }, []);
+
+  const progressPercent = stats?.totalQuestions
+    ? Math.min(
+        100,
+        Math.round(
+          (stats.questionsAttempted / stats.totalQuestions) * 100
+        )
+      )
+    : 0;
 
   return (
     <div className="dashboard">
@@ -52,9 +128,9 @@ function Dashboard() {
 
         <div className="sidebar-bottom">
 
-          <a href="#" className="nav-item">
+          <a href="/profile" className="nav-item">
             <span>⚙</span>
-            Settings
+            Profile
           </a>
 
           <button
@@ -156,85 +232,65 @@ function Dashboard() {
         </section>
 
 
-        {/* STAT CARDS */}
-        <section className="stats">
-
-          <div className="stat-card">
-
-            <div className="stat-icon purple">
-              ◈
-            </div>
-
-            <div>
-              <span>
-                Problems Solved
-              </span>
-
-              <strong>
-                0
-              </strong>
-            </div>
-
+        {loading && (
+          <div className="dashboard-stats-state" role="status">
+            Loading your preparation statistics...
           </div>
+        )}
 
-
-          <div className="stat-card">
-
-            <div className="stat-icon blue">
-              ▣
-            </div>
-
-            <div>
-              <span>
-                SQL Questions
-              </span>
-
-              <strong>
-                0
-              </strong>
-            </div>
-
+        {error && (
+          <div className="dashboard-stats-state dashboard-stats-error" role="alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => loadStats()}>
+              Try again
+            </button>
           </div>
+        )}
 
+        {stats && (
+          <>
+            <section className="stats" aria-label="Preparation statistics">
+              <div className="stat-card">
+                <div className="stat-icon purple">◈</div>
+                <div>
+                  <span>Questions Attempted</span>
+                  <strong>{stats.questionsAttempted}</strong>
+                </div>
+              </div>
 
-          <div className="stat-card">
+              <div className="stat-card">
+                <div className="stat-icon blue">▣</div>
+                <div>
+                  <span>Total Attempts</span>
+                  <strong>{stats.totalAttempts}</strong>
+                </div>
+              </div>
 
-            <div className="stat-icon orange">
-              ?
-            </div>
+              <div className="stat-card">
+                <div className="stat-icon orange">%</div>
+                <div>
+                  <span>Average Score</span>
+                  <strong>{stats.averageScore}</strong>
+                </div>
+              </div>
 
-            <div>
-              <span>
-                MCQs Completed
-              </span>
+              <div className="stat-card">
+                <div className="stat-icon green">?</div>
+                <div>
+                  <span>Total Questions</span>
+                  <strong>{stats.totalQuestions}</strong>
+                </div>
+              </div>
+            </section>
 
-              <strong>
-                0
-              </strong>
-            </div>
-
-          </div>
-
-
-          <div className="stat-card">
-
-            <div className="stat-icon green">
-              ◒
-            </div>
-
-            <div>
-              <span>
-                Preparation Streak
-              </span>
-
-              <strong>
-                0 days
-              </strong>
-            </div>
-
-          </div>
-
-        </section>
+            {stats.totalAttempts === 0 && (
+              <div className="dashboard-empty-state">
+                No practice attempts yet. Submit an answer to start tracking
+                your progress.
+              </div>
+            )}
+          </>
+        )}
 
 
         {/* PRACTICE SECTION */}
@@ -368,7 +424,8 @@ function Dashboard() {
 
 
         {/* PROGRESS */}
-        <section className="progress-section">
+        {stats && (
+          <section className="progress-section">
 
           <div className="progress-card">
 
@@ -387,7 +444,7 @@ function Dashboard() {
               </div>
 
               <span className="progress-percent">
-                0%
+                {progressPercent}%
               </span>
 
             </div>
@@ -395,7 +452,10 @@ function Dashboard() {
 
             <div className="progress-bar">
 
-              <div className="progress-fill"></div>
+              <div
+                className="progress-fill"
+                style={{ width: `${progressPercent}%` }}
+              ></div>
 
             </div>
 
@@ -403,7 +463,7 @@ function Dashboard() {
             <div className="progress-footer">
 
               <span>
-                0 activities completed
+                {stats.totalAttempts} activities completed
               </span>
 
               <span>
@@ -413,8 +473,8 @@ function Dashboard() {
             </div>
 
           </div>
-
         </section>
+        )}
 
       </main>
 

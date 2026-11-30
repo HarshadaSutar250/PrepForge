@@ -52,6 +52,16 @@
   white-space: nowrap;
 }
 
+.mcq-dashboard-link {
+  margin: -8px 0 18px;
+}
+
+.mcq-dashboard-link a {
+  color: #5b4ae8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
 
 /* =========================================
    PROGRESS BAR
@@ -437,6 +447,92 @@
 .error-box p {
   margin: 0;
   color: #6b7280;
+}
+
+.mcq-history {
+  margin-top: 28px;
+  padding: 26px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.04);
+}
+
+.mcq-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mcq-history-heading h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 20px;
+}
+
+.mcq-history-heading span,
+.mcq-history-item time {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.mcq-history-score {
+  margin-top: 12px;
+  color: #5146d8;
+  font-weight: 600;
+}
+
+.mcq-history-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mcq-history-item {
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.mcq-history-item h3 {
+  margin: 0 0 10px;
+  color: #111827;
+  font-size: 16px;
+}
+
+.mcq-history-item p {
+  margin: 6px 0;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.mcq-history-item time {
+  display: block;
+  margin-top: 10px;
+}
+
+.mcq-history-empty {
+  margin-top: 14px;
+  color: #6b7280;
+}
+
+.mcq-history-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  color: #b91c1c;
+}
+
+.mcq-history-error button {
+  padding: 7px 12px;
+  border: 1px solid #b91c1c;
+  border-radius: 8px;
+  background: white;
+  color: #b91c1c;
+  cursor: pointer;
 }
 
 

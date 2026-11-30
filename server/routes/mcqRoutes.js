@@ -6,6 +6,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 
 const {
   getAllMCQs,
+  getMyMCQAttempts,
   submitMCQAnswer
 } = require("../controllers/mcqController");
 
@@ -14,6 +15,13 @@ router.get(
   "/",
   authMiddleware,
   getAllMCQs
+);
+
+// Get the logged-in user's MCQ history
+router.get(
+  "/attempts",
+  authMiddleware,
+  getMyMCQAttempts
 );
 
 // Submit an MCQ answer

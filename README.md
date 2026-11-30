@@ -26,10 +26,11 @@ Users can create an account, log in securely, access interview questions, submit
 - JWT-based authentication
 - Protected API routes
 - User-specific data access
+- Profile viewing and name/email updates
 
 ### 📊 Dashboard
 
-The dashboard provides an overview of the user's preparation progress, including:
+The dashboard loads live statistics from the backend, including:
 
 - Total questions
 - Questions attempted
@@ -46,11 +47,18 @@ Users can:
 - See question difficulty
 - See question categories
 - Submit answers
-- View previously submitted answers
+- View question, answer, feedback, and date for previous submissions
+- Resubmit answers while preserving earlier attempts
+
+### ✅ MCQ Practice
+
+- Answer multiple-choice questions
+- View previous attempts and scores
+- Restore saved answers and progress after returning to the practice page
 
 ### 📈 Progress Tracking
 
-PrepForge stores users' attempts and provides statistics such as:
+PrepForge stores user-scoped attempts and provides statistics such as:
 
 - Number of questions attempted
 - Total attempts
@@ -63,10 +71,15 @@ The application uses PostgreSQL to store:
 
 - User information
 - Interview questions
-- User attempts
+- Authenticated user attempts
 - Scores
 - Feedback
 - Interview-related data
+
+Apply incremental SQL migrations to the configured PrepForge database before
+starting the server. The attempts relationship migration is
+`server/migrations/001_attempts_foreign_keys.sql`; it validates existing rows
+and does not delete data.
 
 ---
 
@@ -113,8 +126,14 @@ PrepForge
 │   │   ├── pages/
 │   │   │   ├── Dashboard.jsx
 │   │   │   ├── Dashboard.css
+│   │   │   ├── MCQ.jsx
+│   │   │   ├── MCQ.css
 │   │   │   ├── Interview.jsx
 │   │   │   └── Interview.css
+│   │   │   ├── Register.jsx
+│   │   │   ├── Profile.jsx
+│   │   │   └── Profile.css
+│   │   ├── api.js
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   ├── index.css
@@ -128,6 +147,7 @@ PrepForge
 │   ├── controllers/
 │   │   ├── authController.js
 │   │   ├── dashboardController.js
+│   │   ├── mcqController.js
 │   │   └── questionController.js
 │   ├── middleware/
 │   │   └── authMiddleware.js
@@ -136,7 +156,10 @@ PrepForge
 │   ├── routes/
 │   │   ├── authRoutes.js
 │   │   ├── dashboardRoutes.js
+│   │   ├── mcqRoutes.js
 │   │   └── questionRoutes.js
+│   ├── migrations/
+│   │   └── 001_attempts_foreign_keys.sql
 │   ├── app.js
 │   ├── server.js
 │   └── package.json

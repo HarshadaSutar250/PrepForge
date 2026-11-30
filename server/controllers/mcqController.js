@@ -30,6 +30,36 @@ const getAllMCQs = async (req, res) => {
   }
 };
 
+const getMyMCQAttempts = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+         ma.id,
+         ma.question_id,
+         mq.question,
+         ma.selected_option,
+         ma.is_correct,
+         mq.correct_option,
+         ma.created_at
+       FROM mcq_attempts ma
+       JOIN mcq_questions mq ON mq.id = ma.question_id
+       WHERE ma.user_id = $1
+       ORDER BY ma.created_at DESC, ma.id DESC`,
+      [req.user.id]
+    );
+
+    res.status(200).json({
+      attempts: result.rows,
+    });
+  } catch (error) {
+    console.error("Get MCQ attempts error:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch MCQ attempt history",
+    });
+  }
+};
+
 // Submit MCQ answer
 const submitMCQAnswer = async (req, res) => {
   try {
@@ -93,5 +123,6 @@ const submitMCQAnswer = async (req, res) => {
 
 module.exports = {
   getAllMCQs,
+  getMyMCQAttempts,
   submitMCQAnswer,
 };

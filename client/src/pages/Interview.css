@@ -1,3 +1,4 @@
+
 .interview-page {
   padding: 40px;
   min-height: 100vh;
@@ -22,6 +23,12 @@
   color: #6b7280;
 }
 
+.interview-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .question-count {
   background: #eeeaff;
   color: #6846e8;
@@ -29,6 +36,97 @@
   border-radius: 20px;
   font-weight: 600;
 }
+
+/* SEARCH AND FILTERS */
+
+.interview-filters {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #e7e7ed;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.03);
+}
+
+.search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #dedee8;
+  border-radius: 10px;
+  padding: 0 14px;
+  background: #fff;
+}
+
+.search-icon {
+  font-size: 25px;
+  color: #777;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 13px 0;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: #171717;
+  background: transparent;
+}
+
+.search-box:focus-within {
+  border-color: #6846e8;
+  box-shadow: 0 0 0 3px rgba(104, 70, 232, 0.1);
+}
+
+.category-filter {
+  min-width: 180px;
+  padding: 13px;
+  border: 1px solid #dedee8;
+  border-radius: 10px;
+  background: white;
+  color: #333;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+
+.category-filter:focus {
+  border-color: #6846e8;
+}
+
+.clear-filters-button {
+  padding: 13px 17px;
+  border: 1px solid #6846e8;
+  border-radius: 10px;
+  background: white;
+  color: #6846e8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.clear-filters-button:hover:not(:disabled) {
+  background: #6846e8;
+  color: white;
+}
+
+.clear-filters-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.filter-result-count {
+  color: #6b7280;
+  font-size: 14px;
+  margin: 12px 0 20px;
+}
+
+/* QUESTIONS */
 
 .questions-container {
   display: grid;
@@ -105,6 +203,8 @@
   background: #5736d4;
 }
 
+/* EMPTY, LOADING AND ERROR STATES */
+
 .loading,
 .empty-message,
 .error-message {
@@ -115,9 +215,220 @@
   margin-bottom: 25px;
 }
 
+.empty-message h3 {
+  color: #171717;
+  margin-bottom: 8px;
+}
+
+.empty-message p {
+  color: #6b7280;
+  margin-bottom: 18px;
+}
+
 .error-message {
   color: #dc2626;
 }
+
+/* ANSWER SCREEN */
+
+.answer-section {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.answer-card {
+  background: white;
+  border: 1px solid #e7e7ed;
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 20px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+}
+
+.answer-card h2 {
+  color: #171717;
+  margin-bottom: 12px;
+}
+
+.answer-area {
+  margin-top: 20px;
+}
+
+.answer-area label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.answer-area textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid #dedee8;
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+.answer-area textarea:focus {
+  border-color: #6846e8;
+}
+
+.answer-area textarea:disabled {
+  background: #f7f8fc;
+  color: #555;
+}
+
+.back-button {
+  padding: 10px 16px;
+  border: 1px solid #dedee8;
+  border-radius: 9px;
+  background: white;
+  color: #6846e8;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background: #eeeaff;
+}
+
+.submit-answer-button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #6846e8;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submit-answer-button:hover {
+  background: #5736d4;
+}
+
+.success-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 20px;
+  background: #eefbf3;
+  border-radius: 10px;
+  color: #16834a;
+}
+
+.success-message p {
+  line-height: 1.6;
+}
+
+.success-message button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #16834a;
+  color: white;
+  cursor: pointer;
+}
+
+.message {
+  margin-top: 15px;
+  color: #dc2626;
+}
+
+.attempt-history {
+  max-width: 1000px;
+  margin: 36px auto 0;
+  padding: 26px;
+  border: 1px solid #e7e7ed;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+}
+
+.attempt-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.attempt-history-heading h2 {
+  margin: 0;
+  color: #171717;
+  font-size: 21px;
+}
+
+.attempt-history-heading span,
+.attempt-history-item time {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.attempt-history-list {
+  display: grid;
+  gap: 14px;
+}
+
+.attempt-history-item {
+  padding: 18px;
+  border: 1px solid #e7e7ed;
+  border-radius: 12px;
+}
+
+.attempt-history-item h3 {
+  margin: 0 0 12px;
+  color: #171717;
+  font-size: 17px;
+}
+
+.attempt-history-item p {
+  margin: 8px 0;
+  color: #4b5563;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.attempt-history-item .attempt-answer {
+  white-space: pre-wrap;
+}
+
+.attempt-history-item time {
+  display: block;
+  margin-top: 12px;
+}
+
+.attempt-history-state {
+  color: #6b7280;
+}
+
+.attempt-history-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #b91c1c;
+}
+
+.attempt-history-error button {
+  padding: 7px 12px;
+  border: 1px solid #b91c1c;
+  border-radius: 8px;
+  background: white;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 900px) {
   .questions-container {
@@ -128,5 +439,36 @@
     align-items: flex-start;
     gap: 15px;
     flex-direction: column;
+  }
+
+  .interview-header-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 650px) {
+  .interview-page {
+    padding: 20px;
+  }
+
+  .interview-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-box,
+  .category-filter,
+  .clear-filters-button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .interview-header h1 {
+    font-size: 26px;
+  }
+
+  .question-card,
+  .answer-card {
+    padding: 20px;
   }
 }
