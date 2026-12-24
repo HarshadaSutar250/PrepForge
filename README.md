@@ -3,11 +3,14 @@
 PrepForge is a full-stack interview-preparation app built with React, Vite,
 Node.js, Express, and PostgreSQL. It provides authenticated interview and MCQ
 practice, SQL and coding exercises, personal study notes, and activity
-reporting.
+reporting. It uses Google Gemini to generate questions and to give feedback on
+interview answers.
 
 ## Features
 
 - Registration, login, JWT-protected routes, and editable user profile.
+- AI-generated interview questions and MCQs by subject and difficulty (Gemini).
+- AI feedback and a score (0-100) for interview answers (Gemini).
 - Interview question bank, text-based Practice Mode, and Audio-First sessions
   using browser Text-to-Speech. Interview attempts are appended to history.
 - MCQ practice with answer explanations and authenticated attempt history.
@@ -22,6 +25,7 @@ reporting.
 - Backend: Node.js, Express, JavaScript.
 - Database: PostgreSQL.
 - Authentication: JWT and bcryptjs.
+- AI: Google Gemini API.
 
 ## Requirements
 
@@ -41,7 +45,13 @@ DB_NAME=prepforge
 DB_USER=prepforge_app
 DB_PASSWORD=replace-with-a-private-password
 JWT_SECRET=replace-with-a-long-random-secret
+GEMINI_API_KEY=replace-with-your-gemini-api-key
+# Optional: override the default model
+# GEMINI_MODEL=
 ```
+
+Without `GEMINI_API_KEY` the app still runs and saves interview answers, but
+question generation and AI feedback are unavailable.
 
 The frontend defaults to `http://localhost:5000` for API requests. Set
 `VITE_API_BASE_URL` when running Vite if the backend uses another local URL.
@@ -94,8 +104,8 @@ All user-specific endpoints require `Authorization: Bearer <token>`.
 | --- | --- |
 | Authentication/profile | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/profile`, `PATCH /api/auth/profile` |
 | Dashboard | `GET /api/dashboard/stats` |
-| Interviews | `GET /api/questions`, `GET /api/questions/attempts`, `GET /api/questions/:id`, `GET /api/questions/:questionId/answer`, `POST /api/questions/answer` |
-| MCQ | `GET /api/mcqs`, `GET /api/mcqs/attempts`, `POST /api/mcqs/answer` |
+| Interviews | `POST /api/questions/generate`, `GET /api/questions`, `GET /api/questions/attempts`, `GET /api/questions/:id`, `GET /api/questions/:questionId/answer`, `POST /api/questions/answer` |
+| MCQ | `POST /api/mcqs/generate`, `GET /api/mcqs`, `GET /api/mcqs/attempts`, `POST /api/mcqs/answer` |
 | SQL/coding practice | `GET /api/practice/:type`, `GET /api/practice/:type/attempts`, `POST /api/practice/:type/attempts` (`type` is `sql` or `coding`) |
 | Study notes | `GET /api/notes`, `POST /api/notes`, `PATCH /api/notes/:id`, `DELETE /api/notes/:id` |
 
@@ -110,14 +120,13 @@ screens omit dates, but timestamps remain stored for ordering and reporting.
   claims are generated.
 - **Coding practice is non-executing.** Submitted code is stored as text and
   is not run in Node.js, a browser sandbox, or an external judge.
-- **Interview answers are not AI-evaluated.** No AI provider is configured.
-  Answers are saved, and the dashboard reports the average only for records
-  explicitly marked as evaluated; otherwise it displays “Not evaluated”.
-- MCQ scoring and explanations are deterministic and use the stored answer key.
+- **AI feedback is for practice only.** Gemini scores and comments can be
+  wrong. If evaluation fails, the answer is still saved and marked as not
+  evaluated.
+- MCQ scoring uses the stored answer key. AI-generated MCQs may contain mistakes.
 
-Enabling SQL execution, code execution, or AI evaluation requires a separately
-designed and isolated service with least-privilege access, resource limits, and
-explicit provider configuration. Do not execute user-submitted SQL using the
+Enabling SQL or code execution requires a separately
+designed and isolated service with least-privilege access, and resource limits. Do not execute user-submitted SQL using the
 PrepForge application database connection.
 
 ## Checks
