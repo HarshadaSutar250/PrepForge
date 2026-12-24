@@ -482,6 +482,14 @@
   font-size: 21px;
 }
 
+.stat-helper {
+  display: block;
+  margin-top: 5px;
+  color: #6b7280;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
 .dashboard-stats-state,
 .dashboard-empty-state {
   margin-bottom: 20px;

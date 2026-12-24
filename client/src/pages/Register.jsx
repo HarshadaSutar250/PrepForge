@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { apiFetch } from "../api";
+import { API_BASE, apiFetch } from "../api";
 
 function Register({ onRegistered }) {
   const [name, setName] = useState("");
@@ -38,7 +38,7 @@ function Register({ onRegistered }) {
     setLoading(true);
 
     try {
-      const response = await apiFetch("http://localhost:5000/api/auth/register", {
+      const response = await apiFetch(`${API_BASE}/api/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

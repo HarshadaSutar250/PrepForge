@@ -9,8 +9,11 @@ const {
   getQuestionById,
   getMyAttempts,
   submitAnswer,
-  getMyAnswer
+  getMyAnswer,
+  generateQuestions
 } = require("../controllers/questionController");
+
+router.post("/generate", authMiddleware, generateQuestions);
 
 // Get all questions
 router.get(

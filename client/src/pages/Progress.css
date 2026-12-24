@@ -1,0 +1,92 @@
+.progress-page {
+  width: min(100% - 32px, 1000px);
+  margin: 0 auto;
+  padding: 38px 0 64px;
+  color: #111827;
+}
+
+.progress-page a {
+  color: #5146d8;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.progress-page-header h1 {
+  margin: 14px 0 6px;
+  font-size: clamp(28px, 5vw, 36px);
+}
+
+.progress-page-header p,
+.progress-module p,
+.progress-summary p {
+  color: #6b7280;
+}
+
+.progress-summary,
+.progress-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 15px;
+  margin-top: 24px;
+}
+
+.progress-summary article,
+.progress-module {
+  padding: 21px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 7px 22px rgba(15, 23, 42, 0.04);
+}
+
+.progress-summary span,
+.progress-module > span {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.progress-summary strong {
+  display: block;
+  margin-top: 9px;
+  font-size: 24px;
+}
+
+.progress-summary p {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.progress-module {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 14px;
+  align-items: start;
+}
+
+.progress-module h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.progress-module p {
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.progress-module > strong {
+  color: #5146d8;
+  font-size: 24px;
+}
+
+.progress-module > span {
+  grid-column: 1 / -1;
+}
+
+.progress-error {
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #b91c1c;
+}

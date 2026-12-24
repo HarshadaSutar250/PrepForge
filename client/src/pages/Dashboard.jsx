@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiFetch } from "../api";
+import { API_BASE, apiFetch } from "../api";
 import "./Dashboard.css";
 
 function Dashboard() {
@@ -23,7 +23,7 @@ function Dashboard() {
 
     try {
       const response = await apiFetch(
-        "http://localhost:5000/api/dashboard/stats",
+        `${API_BASE}/api/dashboard/stats`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -39,11 +39,24 @@ function Dashboard() {
       const nextStats = {
         totalQuestions: Number(data.totalQuestions),
         questionsAttempted: Number(data.questionsAttempted),
-        averageScore: Number(data.averageScore),
+        averageScore:
+          data.averageScore === null ? null : Number(data.averageScore),
         totalAttempts: Number(data.totalAttempts),
+        totalMCQQuestions: Number(data.totalMCQQuestions),
+        mcqAttempts: Number(data.mcqAttempts),
+        mcqCorrect: Number(data.mcqCorrect),
+        sqlAttempts: Number(data.sqlAttempts),
+        codingAttempts: Number(data.codingAttempts),
+        studyNotes: Number(data.studyNotes),
       };
 
-      if (Object.values(nextStats).some((value) => !Number.isFinite(value))) {
+      if (
+        Object.entries(nextStats).some(
+          ([key, value]) => key !== "averageScore" && !Number.isFinite(value)
+        ) ||
+        (nextStats.averageScore !== null &&
+          !Number.isFinite(nextStats.averageScore))
+      ) {
         throw new Error("The dashboard returned invalid statistics.");
       }
 
@@ -97,12 +110,12 @@ function Dashboard() {
             Dashboard
           </a>
 
-          <a href="#" className="nav-item">
+          <a href="/coding" className="nav-item">
             <span>⌘</span>
             Coding
           </a>
 
-          <a href="#" className="nav-item">
+          <a href="/sql" className="nav-item">
             <span>▣</span>
             SQL Practice
           </a>
@@ -119,7 +132,7 @@ function Dashboard() {
             Interviews
           </a>
 
-          <a href="#" className="nav-item">
+          <a href="/progress" className="nav-item">
             <span>◒</span>
             Progress
           </a>
@@ -131,6 +144,10 @@ function Dashboard() {
           <a href="/profile" className="nav-item">
             <span>⚙</span>
             Profile
+          </a>
+          <a href="/notes" className="nav-item">
+            <span>✎</span>
+            Study Notes
           </a>
 
           <button
@@ -261,7 +278,7 @@ function Dashboard() {
               <div className="stat-card">
                 <div className="stat-icon blue">▣</div>
                 <div>
-                  <span>Total Attempts</span>
+                  <span>Interview Attempts</span>
                   <strong>{stats.totalAttempts}</strong>
                 </div>
               </div>
@@ -270,20 +287,33 @@ function Dashboard() {
                 <div className="stat-icon orange">%</div>
                 <div>
                   <span>Average Score</span>
-                  <strong>{stats.averageScore}</strong>
+                  <strong>
+                    {stats.averageScore === null
+                      ? "Not evaluated"
+                      : stats.averageScore}
+                  </strong>
+                  {stats.averageScore === null && (
+                    <small className="stat-helper">
+                      Automated scoring is not configured
+                    </small>
+                  )}
                 </div>
               </div>
 
               <div className="stat-card">
                 <div className="stat-icon green">?</div>
                 <div>
-                  <span>Total Questions</span>
+                  <span>Interview Questions</span>
                   <strong>{stats.totalQuestions}</strong>
                 </div>
               </div>
             </section>
 
-            {stats.totalAttempts === 0 && (
+            {stats.totalAttempts +
+              stats.mcqAttempts +
+              stats.sqlAttempts +
+              stats.codingAttempts ===
+              0 && (
               <div className="dashboard-empty-state">
                 No practice attempts yet. Submit an answer to start tracking
                 your progress.
@@ -332,7 +362,7 @@ function Dashboard() {
                 your problem-solving skills.
               </p>
 
-              <button>
+              <button onClick={() => { window.location.href = "/coding"; }}>
                 Start Coding →
               </button>
 
@@ -356,10 +386,19 @@ function Dashboard() {
                 aggregation and database concepts.
               </p>
 
-              <button>
+              <button onClick={() => { window.location.href = "/sql"; }}>
                 Practice SQL →
               </button>
 
+            </div>
+
+            <div className="practice-card notes-card">
+              <div className="practice-icon">✎</div>
+              <h3>Study Notes</h3>
+              <p>Keep your interview concepts and revision notes together.</p>
+              <button onClick={() => { window.location.href = "/notes"; }}>
+                Open Notes →
+              </button>
             </div>
 
 
@@ -425,7 +464,7 @@ function Dashboard() {
 
         {/* PROGRESS */}
         {stats && (
-          <section className="progress-section">
+          <section className="progress-section" id="progress">
 
           <div className="progress-card">
 
@@ -463,12 +502,10 @@ function Dashboard() {
             <div className="progress-footer">
 
               <span>
-                {stats.totalAttempts} activities completed
+                {stats.totalAttempts + stats.mcqAttempts + stats.sqlAttempts + stats.codingAttempts} saved practice attempts
               </span>
 
-              <span>
-                Let's get started!
-              </span>
+              <span>Interview practice completion</span>
 
             </div>
 

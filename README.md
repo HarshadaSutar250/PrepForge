@@ -1,168 +1,140 @@
-# 🚀 PrepForge
+# PrepForge
 
-PrepForge is a full-stack interview preparation platform designed to help students prepare for technical interviews in one place.
+PrepForge is a full-stack interview-preparation app built with React, Vite,
+Node.js, Express, and PostgreSQL. It provides authenticated interview and MCQ
+practice, SQL and coding exercises, personal study notes, and activity
+reporting.
 
-The platform provides interview questions, answer submission, authentication, performance tracking, and a personalized dashboard to help users monitor their preparation progress.
+## Features
 
----
+- Registration, login, JWT-protected routes, and editable user profile.
+- Interview question bank, text-based Practice Mode, and Audio-First sessions
+  using browser Text-to-Speech. Interview attempts are appended to history.
+- MCQ practice with answer explanations and authenticated attempt history.
+- SQL and coding exercise prompts, reference solutions, and saved submissions.
+- Private study notes that can be created, edited, and deleted.
+- Dashboard and progress page based on saved database activity.
+- Responsive pages and clear loading, empty, and error states.
 
-## 📌 About the Project
+## Technology
 
-Preparing for technical interviews often requires using multiple platforms for coding questions, SQL, technical concepts, and interview practice.
+- Frontend: React 19, Vite, JavaScript, CSS.
+- Backend: Node.js, Express, JavaScript.
+- Database: PostgreSQL.
+- Authentication: JWT and bcryptjs.
 
-**PrepForge** aims to bring these preparation activities together into a single platform.
+## Requirements
 
-Users can create an account, log in securely, access interview questions, submit their answers, receive scores and feedback, and track their preparation progress through the dashboard.
+- Node.js 20 or newer and npm.
+- PostgreSQL 13 or newer.
 
----
+## Database setup
 
-## ✨ Features
+Create a PostgreSQL database for PrepForge and configure the backend connection
+in `server/.env`. Example values (replace placeholders; do not commit secrets):
 
-### 🔐 User Authentication
+```dotenv
+PORT=5000
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=prepforge
+DB_USER=prepforge_app
+DB_PASSWORD=replace-with-a-private-password
+JWT_SECRET=replace-with-a-long-random-secret
+```
 
-- User registration
-- User login
-- Password protection
-- JWT-based authentication
-- Protected API routes
-- User-specific data access
-- Profile viewing and name/email updates
+The frontend defaults to `http://localhost:5000` for API requests. Set
+`VITE_API_BASE_URL` when running Vite if the backend uses another local URL.
 
-### 📊 Dashboard
+For a **new, empty database**, apply the SQL migrations in order:
 
-The dashboard loads live statistics from the backend, including:
+```powershell
+psql -d prepforge -f server\migrations\000_initial_schema.sql
+psql -d prepforge -f server\migrations\001_attempts_foreign_keys.sql
+psql -d prepforge -f server\migrations\002_practice_modules.sql
+```
 
-- Total questions
-- Questions attempted
-- Average score
-- Total attempts
-- Navigation to different sections of the platform
+For an existing PrepForge database that already has the core tables, back it up
+and apply only migrations `001` and `002`. Migration `000` uses
+`CREATE TABLE IF NOT EXISTS` to support empty databases; it does not transform
+pre-existing table definitions. The migrations are designed to preserve
+existing records, add missing constraints/columns/tables, and insert sample
+questions only when they are not already present. They can be rerun safely.
 
-### 📝 Interview Questions
+Run schema migrations using a database owner/migration account. The application
+connection should use a separate least-privilege role limited to the required
+tables and operations; never grant it superuser or database-owner privileges.
 
-Users can:
+## Install and run
 
-- View available interview questions
-- View individual questions
-- See question difficulty
-- See question categories
-- Submit answers
-- View question, answer, feedback, and date for previous submissions
-- Resubmit answers while preserving earlier attempts
+In one terminal:
 
-### ✅ MCQ Practice
+```powershell
+cd server
+npm ci
+npm run dev
+```
 
-- Answer multiple-choice questions
-- View previous attempts and scores
-- Restore saved answers and progress after returning to the practice page
+In a second terminal:
 
-### 📈 Progress Tracking
+```powershell
+cd client
+npm ci
+npm run dev
+```
 
-PrepForge stores user-scoped attempts and provides statistics such as:
+Vite prints the local frontend URL. The backend defaults to port `5000` and
+accepts an override through `PORT`.
 
-- Number of questions attempted
-- Total attempts
-- Average score
-- Individual question attempts
+## API overview
 
-### 🗄️ Database Integration
+All user-specific endpoints require `Authorization: Bearer <token>`.
 
-The application uses PostgreSQL to store:
+| Area | Routes |
+| --- | --- |
+| Authentication/profile | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/profile`, `PATCH /api/auth/profile` |
+| Dashboard | `GET /api/dashboard/stats` |
+| Interviews | `GET /api/questions`, `GET /api/questions/attempts`, `GET /api/questions/:id`, `GET /api/questions/:questionId/answer`, `POST /api/questions/answer` |
+| MCQ | `GET /api/mcqs`, `GET /api/mcqs/attempts`, `POST /api/mcqs/answer` |
+| SQL/coding practice | `GET /api/practice/:type`, `GET /api/practice/:type/attempts`, `POST /api/practice/:type/attempts` (`type` is `sql` or `coding`) |
+| Study notes | `GET /api/notes`, `POST /api/notes`, `PATCH /api/notes/:id`, `DELETE /api/notes/:id` |
 
-- User information
-- Interview questions
-- Authenticated user attempts
-- Scores
-- Feedback
-- Interview-related data
+Interview and MCQ histories are scoped to the authenticated user. Interview
+resubmissions create new attempts rather than replacing older answers. History
+screens omit dates, but timestamps remain stored for ordering and reporting.
 
-Apply incremental SQL migrations to the configured PrepForge database before
-starting the server. The attempts relationship migration is
-`server/migrations/001_attempts_foreign_keys.sql`; it validates existing rows
-and does not delete data.
+## Evaluation and execution limitations
 
----
+- **SQL practice is non-executing.** Submitted SQL is stored as text and is
+  never run against the application database. No query results or correctness
+  claims are generated.
+- **Coding practice is non-executing.** Submitted code is stored as text and
+  is not run in Node.js, a browser sandbox, or an external judge.
+- **Interview answers are not AI-evaluated.** No AI provider is configured.
+  Answers are saved, and the dashboard reports the average only for records
+  explicitly marked as evaluated; otherwise it displays “Not evaluated”.
+- MCQ scoring and explanations are deterministic and use the stored answer key.
 
-## 🛠️ Technologies Used
+Enabling SQL execution, code execution, or AI evaluation requires a separately
+designed and isolated service with least-privilege access, resource limits, and
+explicit provider configuration. Do not execute user-submitted SQL using the
+PrepForge application database connection.
 
-### Frontend
+## Checks
 
-- React.js
-- Vite
-- JavaScript
-- HTML5
-- CSS3
+From `client\`:
 
-### Backend
+```powershell
+npm run lint
+npm run build
+```
 
-- Node.js
-- Express.js
-- REST APIs
-- JWT Authentication
+For backend syntax checks from the repository root:
 
-### Database
+```powershell
+Get-ChildItem server -Recurse -Filter *.js |
+  Where-Object { $_.FullName -notmatch '\\node_modules\\' } |
+  ForEach-Object { node --check $_.FullName }
+```
 
-- PostgreSQL
-
-### Development Tools
-
-- Visual Studio Code
-- Git
-- GitHub
-- Postman
-- pgAdmin
-
----
-
-## 🏗️ Project Architecture
-
-```text
-PrepForge
-│
-├── client/
-│   ├── public/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── pages/
-│   │   │   ├── Dashboard.jsx
-│   │   │   ├── Dashboard.css
-│   │   │   ├── MCQ.jsx
-│   │   │   ├── MCQ.css
-│   │   │   ├── Interview.jsx
-│   │   │   └── Interview.css
-│   │   │   ├── Register.jsx
-│   │   │   ├── Profile.jsx
-│   │   │   └── Profile.css
-│   │   ├── api.js
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── package.json
-│   └── vite.config.js
-│
-├── server/
-│   ├── config/
-│   │   └── db.js
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   ├── dashboardController.js
-│   │   ├── mcqController.js
-│   │   └── questionController.js
-│   ├── middleware/
-│   │   └── authMiddleware.js
-│   ├── models/
-│   │   └── userModel.js
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── dashboardRoutes.js
-│   │   ├── mcqRoutes.js
-│   │   └── questionRoutes.js
-│   ├── migrations/
-│   │   └── 001_attempts_foreign_keys.sql
-│   ├── app.js
-│   ├── server.js
-│   └── package.json
-│
-├── .gitignore
-└── README.md
+The project does not currently define a dedicated automated unit-test script.

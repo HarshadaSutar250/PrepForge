@@ -7,8 +7,11 @@ const authMiddleware = require("../middleware/authMiddleware");
 const {
   getAllMCQs,
   getMyMCQAttempts,
-  submitMCQAnswer
+  submitMCQAnswer,
+  generateMCQs
 } = require("../controllers/mcqController");
+
+router.post("/generate", authMiddleware, generateMCQs);
 
 // Get all MCQs
 router.get(

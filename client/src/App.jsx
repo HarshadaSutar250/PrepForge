@@ -4,7 +4,11 @@ import Interview from "./pages/Interview";
 import MCQ from "./pages/MCQ";
 import Profile from "./pages/Profile";
 import Register from "./pages/Register";
-import { apiFetch } from "./api";
+import SQLPractice from "./pages/SQLPractice";
+import CodingPractice from "./pages/CodingPractice";
+import StudyNotes from "./pages/StudyNotes";
+import Progress from "./pages/Progress";
+import { API_BASE, apiFetch } from "./api";
 import "./App.css";
 
 function App() {
@@ -41,7 +45,7 @@ function App() {
     const verifySession = async () => {
       try {
         const response = await apiFetch(
-          "http://localhost:5000/api/auth/profile",
+          `${API_BASE}/api/auth/profile`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -85,6 +89,22 @@ function App() {
   // =========================
 
   if (isLoggedIn) {
+    if (window.location.pathname === "/sql") {
+      return <SQLPractice />;
+    }
+
+    if (window.location.pathname === "/coding") {
+      return <CodingPractice />;
+    }
+
+    if (window.location.pathname === "/notes") {
+      return <StudyNotes />;
+    }
+
+    if (window.location.pathname === "/progress") {
+      return <Progress />;
+    }
+
     if (window.location.pathname === "/profile") {
       return <Profile />;
     }
@@ -115,7 +135,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+        `${API_BASE}/api/auth/login`,
         {
           method: "POST",
 
@@ -131,8 +151,6 @@ function App() {
       );
 
       const data = await response.json();
-
-      console.log("Login response:", data);
 
       // =========================
       // LOGIN FAILED

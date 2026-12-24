@@ -1,4 +1,72 @@
 const pool = require("../config/db");
+const { generateGeminiJson, evaluateInterviewAnswer } = require("../utils/gemini");
+
+const generateQuestions = async (req, res) => {
+  const subject =
+    typeof req.body?.subject === "string" ? req.body.subject.trim() : "";
+  const difficulty =
+    typeof req.body?.difficulty === "string" ? req.body.difficulty.trim() : "Intermediate";
+  const count = Number(req.body?.count) || 5;
+
+  if (!subject) {
+    return res.status(400).json({ message: "A subject is required." });
+  }
+  if (count < 1 || count > 10) {
+    return res.status(400).json({ message: "Generate between 1 and 10 questions." });
+  }
+
+  try {
+    const generated = await generateGeminiJson(
+      `Generate ${count} technical interview questions for the subject "${subject}".
+Difficulty: ${difficulty}.
+Return a JSON object with a "questions" array.
+Each item must contain exactly: title (string), description (string), difficulty (string), category (string).
+Questions must be original, unambiguous, and suitable for a spoken technical interview.
+Do not include markdown fences.`,
+      0.7
+    );
+
+    const validQuestions = (generated.questions || [])
+      .filter((item) =>
+        item &&
+        typeof item.title === "string" &&
+        item.title.trim() &&
+        typeof item.description === "string" &&
+        item.description.trim()
+      )
+      .slice(0, count);
+
+    if (validQuestions.length === 0) {
+      throw new Error("Gemini did not return valid interview questions.");
+    }
+
+    const inserted = [];
+    for (const item of validQuestions) {
+      const result = await pool.query(
+        `INSERT INTO questions (title, description, difficulty, category)
+         VALUES ($1, $2, $3, $4)
+         RETURNING id, title, description, difficulty, category, created_at`,
+        [
+          item.title.trim(),
+          item.description.trim(),
+          item.difficulty?.trim() || difficulty,
+          item.category?.trim() || subject,
+        ]
+      );
+      inserted.push(result.rows[0]);
+    }
+
+    res.status(201).json({
+      message: `Generated ${inserted.length} ${subject} interview questions.`,
+      questions: inserted,
+    });
+  } catch (error) {
+    console.error("Gemini question generation error:", error);
+    res.status(503).json({
+      message: error.message || "Unable to generate interview questions.",
+    });
+  }
+};
 
 // =====================================================
 // GET ALL QUESTIONS
@@ -71,6 +139,7 @@ const getMyAttempts = async (req, res) => {
          q.title AS question_title,
          a.answer,
          a.score,
+         a.evaluation_status,
          a.feedback,
          a.created_at
        FROM attempts a
@@ -106,22 +175,27 @@ const submitAnswer = async (req, res) => {
     const user_id = req.user.id;
 
     // Validate question ID
-    if (!question_id) {
+    if (!Number.isInteger(Number(question_id)) || Number(question_id) <= 0) {
       return res.status(400).json({
-        message: "Question ID is required"
+        message: "A valid question ID is required"
       });
     }
 
     // Validate answer
-    if (!answer || !answer.trim()) {
+    if (typeof answer !== "string" || !answer.trim()) {
       return res.status(400).json({
         message: "Answer cannot be empty"
+      });
+    }
+    if (answer.length > 20000) {
+      return res.status(400).json({
+        message: "Answer must be 20,000 characters or fewer"
       });
     }
 
     // Check whether question exists
     const questionResult = await pool.query(
-      `SELECT id
+      `SELECT id, title, description
        FROM questions
        WHERE id = $1`,
       [question_id]
@@ -133,23 +207,54 @@ const submitAnswer = async (req, res) => {
       });
     }
 
+    let score = 0;
+    let feedback =
+      "Saved successfully. Automated evaluation is not configured.";
+    let evaluationStatus = "not_evaluated";
+
+    try {
+      if (process.env.GEMINI_API_KEY) {
+        const evaluation = await evaluateInterviewAnswer(
+          questionResult.rows[0],
+          answer.trim()
+        );
+        const parsedScore = Number(evaluation.score);
+        if (Number.isInteger(parsedScore) && parsedScore >= 0 && parsedScore <= 100) {
+          score = parsedScore;
+        }
+        if (typeof evaluation.feedback === "string" && evaluation.feedback.trim()) {
+          feedback = evaluation.feedback.trim();
+        }
+        evaluationStatus = "evaluated";
+      }
+    } catch (evaluationError) {
+      console.error("Gemini interview evaluation error:", evaluationError);
+      feedback =
+        "Your answer was saved, but automated feedback could not be generated.";
+    }
+
     // Save answer
     const result = await pool.query(
       `INSERT INTO attempts
-       (user_id, question_id, answer, score, feedback)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, user_id, question_id, answer, score, feedback, created_at`,
+       (user_id, question_id, answer, score, feedback, evaluation_status)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, user_id, question_id, answer, score, evaluation_status,
+                 feedback, created_at`,
       [
         user_id,
         question_id,
         answer.trim(),
-        0,
-        "Answer submitted successfully"
+        score,
+        feedback,
+        evaluationStatus
       ]
     );
 
     res.status(201).json({
-      message: "Answer submitted successfully",
+      message:
+        evaluationStatus === "evaluated"
+          ? "Answer evaluated and saved."
+          : "Answer saved.",
       attempt: result.rows[0]
     });
 
@@ -217,5 +322,6 @@ module.exports = {
   getQuestionById,
   getMyAttempts,
   submitAnswer,
-  getMyAnswer
+  getMyAnswer,
+  generateQuestions
 };

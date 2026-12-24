@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiFetch } from "../api";
+import { API_BASE, apiFetch } from "../api";
 import "./Profile.css";
 
 function Profile() {
@@ -28,7 +28,7 @@ function Profile() {
 
       try {
         const response = await apiFetch(
-          "http://localhost:5000/api/auth/profile",
+          `${API_BASE}/api/auth/profile`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -94,7 +94,7 @@ function Profile() {
     setSaving(true);
     try {
       const response = await apiFetch(
-        "http://localhost:5000/api/auth/profile",
+        `${API_BASE}/api/auth/profile`,
         {
           method: "PATCH",
           headers: {

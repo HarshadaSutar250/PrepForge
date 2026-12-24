@@ -62,6 +62,70 @@
   text-decoration: none;
 }
 
+.mcq-generator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  border: 1px solid #ddd7fe;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f7f5ff 0%, #fff 100%);
+}
+
+.mcq-generator h2,
+.mcq-generator p {
+  margin: 0;
+}
+
+.mcq-generator h2 {
+  color: #111827;
+  font-size: 18px;
+}
+
+.mcq-generator p {
+  margin-top: 5px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.mcq-generator-fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcq-generator-fields input,
+.mcq-generator-fields select {
+  min-height: 42px;
+  box-sizing: border-box;
+  border: 1px solid #dedee8;
+  border-radius: 9px;
+  background: white;
+  padding: 8px 10px;
+}
+
+.mcq-generator-fields input {
+  width: 220px;
+}
+
+.mcq-generator-fields button {
+  min-height: 42px;
+  border: none;
+  border-radius: 9px;
+  background: #5b4ae8;
+  color: white;
+  padding: 8px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mcq-generator-fields button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 
 /* =========================================
    PROGRESS BAR
@@ -471,8 +535,7 @@
   font-size: 20px;
 }
 
-.mcq-history-heading span,
-.mcq-history-item time {
+.mcq-history-heading span {
   color: #6b7280;
   font-size: 13px;
 }
@@ -505,11 +568,6 @@
   margin: 6px 0;
   color: #4b5563;
   line-height: 1.5;
-}
-
-.mcq-history-item time {
-  display: block;
-  margin-top: 10px;
 }
 
 .mcq-history-empty {
@@ -553,6 +611,18 @@
 
   .mcq-header h1 {
     font-size: 28px;
+  }
+
+  .mcq-generator,
+  .mcq-generator-fields {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .mcq-generator-fields input,
+  .mcq-generator-fields select,
+  .mcq-generator-fields button {
+    width: 100%;
   }
 
   .question-count {

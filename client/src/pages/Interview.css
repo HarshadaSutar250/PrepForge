@@ -186,6 +186,235 @@
   margin-bottom: 20px;
 }
 
+.speech-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.listen-question-button,
+.stop-speaking-button {
+  padding: 10px 16px;
+  border: 1px solid #6846e8;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.listen-question-button {
+  background: #eeeaff;
+  color: #6846e8;
+}
+
+.listen-question-button:hover {
+  background: #6846e8;
+  color: white;
+}
+
+.stop-speaking-button {
+  background: #6846e8;
+  color: white;
+}
+
+.stop-speaking-button:hover {
+  background: #5736d4;
+}
+
+.speech-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #dc2626;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.gemini-generator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 18px 20px;
+  border: 1px solid #ddd7fe;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f7f5ff 0%, #fff 100%);
+}
+
+.gemini-generator h2,
+.gemini-generator p {
+  margin: 0;
+}
+
+.gemini-generator h2 {
+  color: #171717;
+  font-size: 18px;
+}
+
+.gemini-generator p {
+  margin-top: 5px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.gemini-generator-fields {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gemini-generator-fields input,
+.gemini-generator-fields select {
+  min-height: 42px;
+  box-sizing: border-box;
+  border: 1px solid #dedee8;
+  border-radius: 9px;
+  background: white;
+  padding: 8px 10px;
+}
+
+.gemini-generator-fields input {
+  width: 220px;
+}
+
+.gemini-generator-fields button {
+  min-height: 42px;
+  border: none;
+  border-radius: 9px;
+  background: #6846e8;
+  color: white;
+  padding: 8px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gemini-generator-fields button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.speech-input-button {
+  margin: 0 0 10px;
+}
+
+.start-interview-button,
+.show-question-button,
+.session-secondary-button {
+  padding: 11px 16px;
+  border: 1px solid #6846e8;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.start-interview-button {
+  background: #6846e8;
+  color: white;
+}
+
+.start-interview-button:hover:not(:disabled) {
+  background: #5736d4;
+}
+
+.start-interview-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.show-question-button {
+  margin-bottom: 4px;
+  background: #eeeaff;
+  color: #6846e8;
+}
+
+.show-question-button:hover {
+  background: #6846e8;
+  color: white;
+}
+
+.session-secondary-button {
+  background: white;
+  color: #6846e8;
+}
+
+.session-secondary-button:hover:not(:disabled) {
+  background: #eeeaff;
+}
+
+.session-secondary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.audio-interview-session,
+.audio-session-complete {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.audio-session-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.audio-session-heading h2,
+.audio-session-complete h2 {
+  margin: 0;
+  color: #171717;
+}
+
+.audio-session-complete p {
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.audio-session-card {
+  margin-top: 0;
+}
+
+.session-question-content {
+  margin: 0 0 18px;
+}
+
+.session-question-content h3 {
+  margin: 0 0 12px;
+  color: #171717;
+  font-size: 21px;
+}
+
+.session-question-content p {
+  margin: 0;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.audio-session-complete {
+  padding: 32px;
+  border: 1px solid #e7e7ed;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+}
+
+.audio-session-complete p {
+  margin: 12px 0;
+}
+
+.audio-session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
 .answer-button {
   display: block;
   width: 100%;
@@ -435,6 +664,19 @@
     grid-template-columns: 1fr;
   }
 
+  .gemini-generator {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .gemini-generator-fields {
+    flex-wrap: wrap;
+  }
+
+  .gemini-generator-fields input {
+    width: 100%;
+  }
+
   .interview-header {
     align-items: flex-start;
     gap: 15px;
@@ -467,8 +709,36 @@
     font-size: 26px;
   }
 
+  .interview-header-actions .start-interview-button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
   .question-card,
   .answer-card {
     padding: 20px;
+  }
+
+  .audio-session-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .audio-session-actions {
+    flex-direction: column;
+  }
+
+  .audio-session-actions button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .audio-session-complete {
+    padding: 22px;
+  }
+
+  .speech-controls > button {
+    width: 100%;
+    box-sizing: border-box;
   }
 }

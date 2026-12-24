@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { apiFetch } from "../api";
+import { API_BASE, apiFetch } from "../api";
 import "./MCQ.css";
 
 function MCQ() {
@@ -14,6 +14,10 @@ function MCQ() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [generatingMCQs, setGeneratingMCQs] = useState(false);
+  const [generationSubject, setGenerationSubject] = useState("");
+  const [generationDifficulty, setGenerationDifficulty] = useState("Intermediate");
+  const [generationCount, setGenerationCount] = useState(5);
 
   const token = localStorage.getItem("token");
 
@@ -22,7 +26,7 @@ function MCQ() {
 
     try {
       const response = await apiFetch(
-        "http://localhost:5000/api/mcqs/attempts",
+        `${API_BASE}/api/mcqs/attempts`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -44,6 +48,7 @@ function MCQ() {
             selectedOption: attempt.selected_option,
             isCorrect: attempt.is_correct,
             correctOption: attempt.correct_option,
+            explanation: attempt.explanation,
           };
         }
       }
@@ -66,6 +71,7 @@ function MCQ() {
             ? "Correct answer! 🎉"
             : "Incorrect answer ❌",
           correctOption: firstAnswer.correctOption,
+          explanation: firstAnswer.explanation,
         });
       }
     } catch (requestError) {
@@ -82,7 +88,7 @@ function MCQ() {
     const fetchMCQs = async () => {
       try {
         const response = await apiFetch(
-          "http://localhost:5000/api/mcqs",
+          `${API_BASE}/api/mcqs`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -112,6 +118,45 @@ function MCQ() {
     fetchMCQs();
   }, [fetchAttempts, token]);
 
+  const handleGenerateMCQs = async () => {
+    if (!generationSubject.trim()) {
+      setError("Enter a subject before generating MCQs.");
+      return;
+    }
+
+    setGeneratingMCQs(true);
+    setError("");
+
+    try {
+      const response = await apiFetch(`${API_BASE}/api/mcqs/generate`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          subject: generationSubject.trim(),
+          difficulty: generationDifficulty,
+          count: Number(generationCount),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to generate MCQs.");
+      }
+
+      setMcqs((current) => [...(data.mcqs || []), ...current]);
+      setCurrentIndex(0);
+      setSelectedOption("");
+      setResult(null);
+    } catch (generationError) {
+      console.error("Generate MCQ error:", generationError);
+      setError(generationError.message || "Unable to generate MCQs.");
+    } finally {
+      setGeneratingMCQs(false);
+    }
+  };
+
   // =========================
   // SUBMIT ANSWER
   // =========================
@@ -133,7 +178,7 @@ function MCQ() {
 
     try {
       const response = await apiFetch(
-        "http://localhost:5000/api/mcqs/answer",
+        `${API_BASE}/api/mcqs/answer`,
         {
           method: "POST",
 
@@ -164,6 +209,7 @@ function MCQ() {
           selectedOption,
           isCorrect: data.isCorrect,
           correctOption: data.correctOption,
+          explanation: data.explanation,
         },
       }));
       setAttempts((previousAttempts) => [
@@ -171,6 +217,7 @@ function MCQ() {
           ...data.attempt,
           question: currentQuestion.question,
           correct_option: data.correctOption,
+          explanation: data.explanation,
         },
         ...previousAttempts,
       ]);
@@ -187,6 +234,7 @@ function MCQ() {
           ? "Correct answer! 🎉"
           : "Incorrect answer ❌",
         correctOption: data.correctOption,
+        explanation: data.explanation,
       });
 
     } catch (error) {
@@ -223,6 +271,7 @@ function MCQ() {
             ? "Correct answer! 🎉"
             : "Incorrect answer ❌",
           correctOption: previousAnswer.correctOption,
+          explanation: previousAnswer.explanation,
         });
       } else {
         setSelectedOption("");
@@ -255,6 +304,7 @@ function MCQ() {
             ? "Correct answer! 🎉"
             : "Incorrect answer ❌",
           correctOption: previousAnswer.correctOption,
+          explanation: previousAnswer.explanation,
         });
       } else {
         setSelectedOption("");
@@ -376,6 +426,47 @@ function MCQ() {
         <p className="mcq-dashboard-link">
           <a href="/">← Dashboard</a>
         </p>
+
+        <section className="mcq-generator" aria-labelledby="mcq-generate-heading">
+          <div>
+            <h2 id="mcq-generate-heading">Generate MCQs with Gemini</h2>
+            <p>Create fresh questions for any subject.</p>
+          </div>
+          <div className="mcq-generator-fields">
+            <input
+              type="text"
+              value={generationSubject}
+              onChange={(event) => setGenerationSubject(event.target.value)}
+              placeholder="Subject, for example: JavaScript"
+              aria-label="MCQ subject"
+            />
+            <select
+              value={generationDifficulty}
+              onChange={(event) => setGenerationDifficulty(event.target.value)}
+              aria-label="Generated MCQ difficulty"
+            >
+              <option>Easy</option>
+              <option>Intermediate</option>
+              <option>Advanced</option>
+            </select>
+            <select
+              value={generationCount}
+              onChange={(event) => setGenerationCount(Number(event.target.value))}
+              aria-label="Number of MCQs"
+            >
+              {[3, 5, 8, 10].map((count) => (
+                <option key={count} value={count}>{count}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleGenerateMCQs}
+              disabled={generatingMCQs}
+            >
+              {generatingMCQs ? "Generating..." : "Generate"}
+            </button>
+          </div>
+        </section>
 
         {/* PROGRESS */}
 
@@ -610,6 +701,11 @@ function MCQ() {
                   </strong>
                 </p>
               )}
+              {result.explanation && (
+                <p className="mcq-explanation">
+                  Explanation: {result.explanation}
+                </p>
+              )}
 
             </div>
 
@@ -732,9 +828,9 @@ function MCQ() {
                     {!attempt.is_correct && (
                       <p>Correct answer: Option {attempt.correct_option}</p>
                     )}
-                    <time dateTime={attempt.created_at}>
-                      {new Date(attempt.created_at).toLocaleString()}
-                    </time>
+                    {attempt.explanation && (
+                      <p>Explanation: {attempt.explanation}</p>
+                    )}
                   </article>
                 ))}
               </div>
